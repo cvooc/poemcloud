@@ -230,9 +230,21 @@
 // let sourceshistr = convertion64.transfer(sourceshi); //将数字转换成64进制
 // console.log(`登鹳雀楼-编号反查：${sourceshistr}`);
 
-const nj = require('numjs');
+// const nj = require('numjs');
+// const math = require('mathjs')
 
-// const num = '352543112285244470000000000000000000000000000000000'
-const num = '3'
-const nnum = nj.subtract(num,1)
-console.log(nnum)
+// const num = '352543112285244470000000000000000000012340000000451'
+// // const num = '3'
+// // const nnum = nj.subtract(num,1)
+// const nnnum =math.subtract(math.bignumber(num),1)
+
+// console.log(nnnum.toString())
+const BigNumber = require('bignumber.js');
+
+let a = BigNumber('100000000000000000000000000000000000000000000');
+a = a.div(2) // 除以
+a = a.modulo(3) // 取余
+a = a.minus(0.1)// 减去
+a = a.multipliedBy(3)// 乘法
+a = a.plus(3)// 加法
+console.log(a.toFixed())

@@ -9,6 +9,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "numjs": "^0.16.1"
+    "bignumber.js": "^9.1.0"
   }
 }
