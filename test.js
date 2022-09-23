@@ -23,7 +23,7 @@ let sort = 0
 const result = []
 for (let i = 0; i < num; i++) {
     const arr0 = Math.trunc(i / (5 * 4))
-    const arr1 = Math.trunc((i - arr0) / 5) % 5
+    const arr1 = Math.trunc((i - (arr0 * 3 * 5 * 4)) / 5)
     const arr2 = (i - arr0 - arr1) % 4
     const start = [arr0, arr1, arr2]
     console.log(i, start)
