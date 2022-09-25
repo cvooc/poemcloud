@@ -16,17 +16,67 @@
 // [2, 2, 0], [2, 2, 1], [2, 2, 2], [2, 2, 3]
 // [2, 3, 0], [2, 3, 1], [2, 3, 2], [2, 3, 3]
 // [2, 4, 0], [2, 4, 1], [2, 4, 2], [2, 4, 3]
-const answer = [1, 2, 3]
-const arr = [3, 5, 4]
-const num = arr.reduce((total, value) => total * value, 1);;
-let sort = 0
-const result = []
-for (let i = 0; i < num; i++) {
-    const arr0 = Math.trunc(i / (5 * 4))
-    const arr1 = Math.trunc((i - (arr0 * 3 * 5 * 4)) / 5)
-    const arr2 = (i - arr0 - arr1) % 4
-    const start = [arr0, arr1, arr2]
-    console.log(i, start)
-    result.push(start.join())
+// Array.prototype.product = function () {
+//     return this.reduce((t, v) => t * v, 1)
+// }
+// Number.prototype.forEachNum = function (call) {
+//     for (let i = 0; i < num; i++) {
+//         call(i)
+//     }
+// }
+// const answer = [1, 2, 3]
+// const arr = [3, 5, 4, 6, 7, 57, 1] // 数组length
+// const num = arr.product() // 最大组合数
+// let sort = 0
+// const result = []
+// num.forEachNum(i => {
+//     const r = []
+//     let t = i
+//     arr.forEach((_, k) => {
+//         const radix = arr.filter((_, i) => i > k).product()
+//         const v = Math.trunc(t / radix)
+//         t -= v * radix
+//         r.push(v)
+//     })
+//     console.log(i, r)
+//     result.push(r.join())
+// })
+
+const BigNumber = require('bignumber.js')
+Array.prototype.product = function () {
+    return this.reduce((t, v) => t * v, 1)
 }
+const arr = [3, 5, 4, 6, 7, 6, 7, 3, 5] // 数组length
+const num = arr.product() // 最大组合数
+
+// 根据序号生成索引数组
+const result = []
+const resultsort = []
+for (let i = 0; i < num; i++) {
+    const r = []
+    // 根据序号生成数组
+    let t = new BigNumber(`${i}`)
+    arr.forEach((_, k) => {
+        const radix = arr.filter((_, i) => i > k).product()
+        const v = t.div(radix).integerValue(BigNumber.ROUND_DOWN)
+        t = t.minus(v.multipliedBy(radix))
+        r.push(v.toFixed())
+    })
+    result.push(r.join())
+
+    // 生成数组完成
+    let sort = new BigNumber(0)
+    // 根据数组反推序号
+    r.forEach((_, k) => {
+        const v = new BigNumber(_)
+        const radix = arr.filter((_, i) => i > k).product()
+        sort = sort.plus(v.multipliedBy(radix))
+    })
+    console.log(i, r, sort.toFixed())
+    resultsort.push(r.join())
+}
+
 console.log(`结果共: ${result.length} 去重后为: ${[...new Set(result)].length}`)
+console.log(
+    `结果共: ${resultsort.length} 去重后为: ${[...new Set(resultsort)].length}`
+)

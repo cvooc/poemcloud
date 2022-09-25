@@ -48,9 +48,9 @@ class poemConvertion {
         const poemPyArr = poemCnArr.map(o => o.pinyinLetter)
         const poemPyCharArr = poemPyArr.map(s => `${SPLIT_CHAR}${s}`)
         const allCnChar = this.revertPinYinToAllCnChar(poemPyArr)
-        let realCnNum = allCnChar.map(o => o.length).reduce((total, value) => total + value, 0);
-        const cnNumArr = allCnChar.map(p => 0)
-        console.log(cnNumArr)
+        let realCnNum = allCnChar.map(o => o.length)
+        // const cnNumArr = allCnChar.map(p => 0)
+        console.log(realCnNum)
         return this.revertToNum(poemPyCharArr.join(''))
     }
     /**
