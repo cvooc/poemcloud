@@ -41,41 +41,66 @@
 //     console.log(i, r)
 //     result.push(r.join())
 // })
-
-const BigNumber = require('bignumber.js')
-Array.prototype.product = function () {
-    return this.reduce((t, v) => t * v, 1)
+const indexArrToBignumber = (arr, maxArr) => {
+    // 生成数组完成
+    let sort = new BigNumber(0)
+    // 根据数组反推序号
+    arr.forEach((_, k) => {
+        const v = new BigNumber(_)
+        const radix = maxArr.filter((_, i) => i > k).product()
+        sort = sort.plus(v.multipliedBy(radix))
+    })
+    return sort.toFixed()
 }
-const arr = [3, 5, 4, 6, 7, 6, 7, 3, 5] // 数组length
-const num = arr.product() // 最大组合数
-
-// 根据序号生成索引数组
-const result = []
-const resultsort = []
-for (let i = 0; i < num; i++) {
+const bignumberToIndexArr = (num, maxArr) => {
     const r = []
     // 根据序号生成数组
-    let t = new BigNumber(`${i}`)
-    arr.forEach((_, k) => {
-        const radix = arr.filter((_, i) => i > k).product()
+    let t = new BigNumber(`${num}`)
+    maxArr.forEach((_, k) => {
+        const radix = maxArr.filter((_, i) => i > k).product()
         const v = t.div(radix).integerValue(BigNumber.ROUND_DOWN)
         t = t.minus(v.multipliedBy(radix))
         r.push(v.toFixed())
     })
+    return r
+}
+const BigNumber = require('bignumber.js')
+Array.prototype.product = function() {
+    return this.reduce((t, v) => {
+        const bigT = new BigNumber(t)
+        const bigV = new BigNumber(v)
+        return bigT.multipliedBy(bigV).toFixed()
+    }, 1)
+}
+const arr = [3, 5, 1, 6, 7] // 数组length
+const num = arr.product() // 最大组合数
+// 根据序号生成索引数组
+const result = []
+const resultsort = []
+for (let i = 0; i < num; i++) {
+    const r = bignumberToIndexArr(i, arr)
+    // const r = []
+    // // 根据序号生成数组
+    // let t = new BigNumber(`${i}`)
+    // arr.forEach((_, k) => {
+    //     const radix = arr.filter((_, i) => i > k).product()
+    //     const v = t.div(radix).integerValue(BigNumber.ROUND_DOWN)
+    //     t = t.minus(v.multipliedBy(radix))
+    //     r.push(v.toFixed())
+    // })
     result.push(r.join())
-
-    // 生成数组完成
-    let sort = new BigNumber(0)
-    // 根据数组反推序号
-    r.forEach((_, k) => {
-        const v = new BigNumber(_)
-        const radix = arr.filter((_, i) => i > k).product()
-        sort = sort.plus(v.multipliedBy(radix))
-    })
-    console.log(i, r, sort.toFixed())
+    const sort = indexArrToBignumber(r, arr)
+    // // 生成数组完成
+    // let sort = new BigNumber(0)
+    // // 根据数组反推序号
+    // r.forEach((_, k) => {
+    //     const v = new BigNumber(_)
+    //     const radix = arr.filter((_, i) => i > k).product()
+    //     sort = sort.plus(v.multipliedBy(radix))
+    // })
+    console.log(i, r, sort)
     resultsort.push(r.join())
 }
-
 console.log(`结果共: ${result.length} 去重后为: ${[...new Set(result)].length}`)
 console.log(
     `结果共: ${resultsort.length} 去重后为: ${[...new Set(resultsort)].length}`

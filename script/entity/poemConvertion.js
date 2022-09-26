@@ -7,13 +7,20 @@
  * a = a.plus(3)// 加法
  * */
 const BigNumber = require('bignumber.js');
-const { SPLIT_CHAR } = require("../config");
+Array.prototype.product = function() {
+    return this.reduce((t, v) => {
+        const bigT = new BigNumber(t)
+        const bigV = new BigNumber(v)
+        return bigT.multipliedBy(bigV).toFixed()
+    }, 1)
+}
+const { SPLIT_CHAR, WORD_DATA_NAME } = require("../config");
 /**
  * 诗转换类
  */
 class poemConvertion {
     constructor() {
-        const charsByPinyin = require("../data/cut-word.json");
+        const charsByPinyin = require(`../data/${WORD_DATA_NAME}`);
         const charscn = {}
         let charspy = []
         for (let k in charsByPinyin) {
@@ -48,10 +55,71 @@ class poemConvertion {
         const poemPyArr = poemCnArr.map(o => o.pinyinLetter)
         const poemPyCharArr = poemPyArr.map(s => `${SPLIT_CHAR}${s}`)
         const allCnChar = this.revertPinYinToAllCnChar(poemPyArr)
-        let realCnNum = allCnChar.map(o => o.length)
+        let realCnNum = allCnChar.map(o => o.length) // 该发音所有可能汉字组
         // const cnNumArr = allCnChar.map(p => 0)
-        console.log(realCnNum)
-        return this.revertToNum(poemPyCharArr.join(''))
+        const pyCharNum = this.revertToNum(poemPyCharArr.join('')) // 拼音排序编号
+        const maxIndexArr = realCnNum.map(len => len - 1) // 最大组索引
+        const maxCnCharNum = this.indexArrToBignumber(maxIndexArr, realCnNum) // 同音文最大编号
+        const cnCharNum = this.indexArrToBignumber(maxIndexArr, realCnNum) // 原文同音排序编号
+        console.log(`组最大索引: ${maxIndexArr}`)
+        console.log(`转换为编号: ${cnCharNum}`)
+        return `${pyCharNum}-${cnCharNum}`
+    }
+    /**
+     * 将索引数组转换为对应的编号
+     * @param {Number, String} num 
+     */
+    indexArrToBignumber(arr, maxArr) {
+        // 生成数组完成
+        let sort = new BigNumber(0)
+        // 根据数组反推序号
+        arr.forEach((_, k) => {
+            const v = new BigNumber(_)
+            const radix = maxArr.filter((_, i) => i > k).product()
+            sort = sort.plus(v.multipliedBy(radix))
+        })
+        return sort.toFixed()
+    }
+    /**
+     * 将对应的编号转换为索引数组
+     * @param {String} num 
+     */
+    bignumberToIndexArr(num, maxArr) {
+        const r = []
+        // 根据序号生成数组
+        let t = new BigNumber(`${num}`)
+        maxArr.forEach((_, k) => {
+            const radix = maxArr.filter((_, i) => i > k).product()
+            const v = t.div(radix).integerValue(BigNumber.ROUND_DOWN)
+            t = t.minus(v.multipliedBy(radix))
+            r.push(v.toFixed())
+        })
+        return r
+    }
+    /**
+     * 将编号转换成具体发音
+     * @param {Number, String} num 
+     */
+    transfer(num) {
+        console.log(num)
+        let pynum = null
+        let cnnum = null
+        if (num.indexOf('-')) {
+            const tmp = num.split('-')
+            pynum = tmp[0]
+            cnnum = tmp[1]
+        }
+        const pyArr = this.transferToPinyin(pynum)
+        const allCnChar = this.revertPinYinToAllCnChar(pyArr)
+        const realCnNum = allCnChar.map(o => o.length) // 该发音所有可能汉字组
+        const maxIndexArr = realCnNum.map(len => len - 1)
+        cnnum = this.indexArrToBignumber(maxIndexArr, realCnNum) // 原文同音排序编号
+        const indexArr = this.bignumberToIndexArr(cnnum, realCnNum) // 同音文最大编号
+        console.log(`准转为拼音: ${pyArr}`)
+        // console.log(`所有字组为: ${''}`, allCnChar)
+        console.log(`组最大索引: ${maxIndexArr}`)
+        console.log(`当前诗索引: ${indexArr}`)
+        console.log(allCnChar.map((_, k) => _[indexArr[k]]))
     }
     /**
      * 将编号转换成具体发音
@@ -73,7 +141,7 @@ class poemConvertion {
             arr.unshift(this.chars[0]);
         }
         arr = arr.map(o => o.replace(SPLIT_CHAR, ''))
-        return arr.join()
+        return arr
     }
     /**
      * 将字符串转换为具体编号
@@ -101,12 +169,11 @@ class poemConvertion {
     }
     /**
      * 转换出拼音对应的所有候选汉字组
-     * @param {String} str 
+     * @param {Array} pyarr ['bai','ri','yi','shan','jin','，','huang','he','ru','hai','liu','。','yu','qiong','qian','li','mu','，','geng','shang','yi','ceng','lou','。']
      */
     revertPinYinToAllCnChar(pyarr) {
         const result = []
         pyarr.forEach(p => {
-            // console.log(p, this.charsByPinyin[p])
             result.push(this.charsByPinyin[p])
         })
         return result

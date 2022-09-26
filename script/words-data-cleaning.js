@@ -1,3 +1,4 @@
+const { WORD_DATA_NAME } = require("../config");
 // 带声调字符。
 const PHONETIC_SYMBOL = {
     "ā": "a",
@@ -67,4 +68,4 @@ for (let k in wordsForPinyin) {
     })
 }
 console.log(wordsForPinyin)
-fs.writeFileSync('./data/cut-word.json', JSON.stringify(wordsForPinyin), 'utf8');
+fs.writeFileSync(`./data/${WORD_DATA_NAME}`, JSON.stringify(wordsForPinyin), 'utf8');
