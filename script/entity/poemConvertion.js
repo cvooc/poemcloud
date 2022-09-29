@@ -7,6 +7,13 @@
  * a = a.plus(3)// 加法
  * */
 const BigNumber = require('bignumber.js');
+/**
+ * DECIMAL_PLACES 设置有效小数位, 默认20, 在部分极限计算情况下会丢失精度自动进位, 故直接设置9999让其安然计算
+ */
+BigNumber.config({ DECIMAL_PLACES: 9999 })
+/**
+ * 求组和
+ */
 Array.prototype.product = function() {
     return this.reduce((t, v) => {
         const bigT = new BigNumber(t)
@@ -14,6 +21,9 @@ Array.prototype.product = function() {
         return bigT.multipliedBy(bigV).toFixed()
     }, 1)
 }
+/**
+ * 相关配置
+ */
 const { SPLIT_CHAR, WORD_DATA_NAME } = require("../config");
 /**
  * 诗转换类
@@ -157,7 +167,6 @@ class poemConvertion {
         let RADIX = this.RADIX;
         for (let i = 0; i < len; i++) {
             let s = str[i];
-            // console.log(s)
             let a = new BigNumber(this.map.get(s));
             let pow = new BigNumber(RADIX)
             pow = pow.exponentiatedBy(len - i - 1)

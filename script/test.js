@@ -59,21 +59,19 @@ const bignumberToIndexArr = (num, maxArr) => {
     maxArr.forEach((_, k) => {
         const radix = maxArr.filter((_, i) => i > k).product()
         let v = t.div(radix).integerValue(BigNumber.ROUND_DOWN)
-        // console.log(`${t.toFixed()} - ${v.multipliedBy(radix).toFixed()}`)
         t = t.minus(v.multipliedBy(radix).toFixed())
         r.push(v.toFixed())
-        // console.log()
     })
     return r
 }
 const BigNumber = require('bignumber.js')
+BigNumber.config({ DECIMAL_PLACES: 9999 })
 Array.prototype.product = function() {
     const p = this.reduce((t, v) => {
         const bigT = new BigNumber(t)
         const bigV = new BigNumber(v)
         return bigT.multipliedBy(bigV).toFixed()
     }, 1)
-    console.log(`${this} - ${p}`)
     return p
 }
 // const arr = [3, 5, 1, 6, 7] // 数组length
@@ -121,8 +119,9 @@ Array.prototype.product = function() {
 // console.log(`反转编号: ${sort}`)
 // console.log(`应为编号: ${sortReal}`)
 // console.log(`应为编号: ${sortRealr}`)
-const arrrr = [3, 5, 1, 600, 600, 600, 7, 7, 7, 7]
-const arrrrr = [2, 4, 0, 599, 599, 599, 599, 6, 6, 6, 6]
+const arrrr = [3, 5, 1, 600, 600, 600, 700, 700, 700, 70, 8]
+const arrrrr = [2, 4, 0, 599, 599, 599, 699, 699, 699, 69, 7]
 const bignnnnn = indexArrToBignumber(arrrrr, arrrr)
+console.log(`最大组合: ${arrrr.product()}`)
 console.log(`应为编号: ${bignnnnn}`)
 console.log(`应为编号: ${bignumberToIndexArr(bignnnnn,arrrr)}`)
