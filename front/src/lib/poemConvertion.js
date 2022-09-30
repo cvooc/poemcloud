@@ -29,7 +29,7 @@ Array.prototype.product = function () {
   }, 1)
 }
 // 手动加入常用标点符号
-const otherChars = ['，', '。', '；'].map(c => ({ word: c, pinyin: c, pinyinLetter: c }))
+const otherChars = ['，', '。', '；', '！', '？', '《', '》', '：', '、', '“', '”'].map(c => ({ word: c, pinyin: c, pinyinLetter: c }))
 /**
  * 诗转换类
  */
@@ -62,7 +62,15 @@ class poemConvertion {
     }
   }
   revert(str) {
-    const poemCnArr = [...str].map(s => this.charscn[s])
+    const poemCnArr = [...str].map(s => {
+      if (this.charscn[s]) {
+        return this.charscn[s]
+      } else {
+        // throw new Error(`未知的字符: ${s}`)
+        console.error(`未知的字符: ${s}`)
+        return this.charscn['？']
+      }
+    })
     const poemPyArr = poemCnArr.map(o => o.pinyinLetter)
     const poemPyCharArr = poemPyArr.map(s => `${SPLIT_CHAR}${s}`)
     const allCnChar = this.revertPinYinToAllCnChar(poemPyArr) // 该发音所有可能汉字组

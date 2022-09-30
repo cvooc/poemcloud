@@ -43,9 +43,8 @@ button {
   outline-offset: -8px;
   padding: 10px;
   margin: 10px 0;
-  width: 270px;
-  display: flex;
-  flex-wrap: wrap;
+  // width: 270px;
+  display: inline-block;
 }
 ruby {
   box-sizing: border-box;
