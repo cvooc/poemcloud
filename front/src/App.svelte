@@ -1,10 +1,7 @@
 <script>
-    import Counter from "./lib/Counter.svelte";
+    import PoemMain from "./components/PoemMain.svelte";
 </script>
 
 <main>
-    <Counter />
+    <PoemMain />
 </main>
-
-<style>
-</style>
