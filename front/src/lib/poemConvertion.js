@@ -19,14 +19,22 @@ import charsByPinyin from '../assets/word-data.json'
  */
 BigNumber.config({ DECIMAL_PLACES: 9999 })
 /**
- * 求组和
+ * 求组乘积
  */
 Array.prototype.product = function () {
-  return this.reduce((t, v) => {
-    const bigT = new BigNumber(t)
-    const bigV = new BigNumber(v)
-    return bigT.multipliedBy(bigV).toFixed()
-  }, 1)
+  const arr = this
+  let bigT = new BigNumber(1)
+  for (let i = 0; i < arr.length; i++) {
+    const v = arr[i]
+    bigT = bigT.multipliedBy(v)
+  }
+  return bigT.toFixed()
+  // 性能太差, 优化下
+  // return this.reduce((t, v) => {
+  //   const bigT = new BigNumber(t)
+  //   const bigV = new BigNumber(v)
+  //   return bigT.multipliedBy(bigV).toFixed()
+  // }, 1)
 }
 // 手动加入常用标点符号
 const otherChars = ['，', '。', '；', '！', '？', '《', '》', '：', '、', '“', '”'].map(c => ({ word: c, pinyin: c, pinyinLetter: c }))
@@ -89,7 +97,7 @@ class poemConvertion {
     // 根据数组反推序号
     arr.forEach((_, k) => {
       const v = new BigNumber(_)
-      const radix = maxArr.filter((_, i) => i > k).product()
+      const radix = maxArr.slice(k + 1).product()
       sort = sort.plus(v.multipliedBy(radix))
     })
     return sort.toFixed()

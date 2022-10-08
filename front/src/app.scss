@@ -31,6 +31,11 @@ button {
   &:hover {
     opacity: 0.7;
   }
+  &[type='normal'] {
+    border: 1px solid #c45a65;
+    background-color: #fff;
+    color: #c45a65;
+  }
 }
 #app {
   display: flex;
