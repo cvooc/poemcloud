@@ -3,6 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -14,9 +18,11 @@
     "svelte": "^3.49.0",
     "svelte-preprocess": "^4.10.7",
     "vite": "^3.1.0",
-    "vite-plugin-compression": "^0.5.1"
+    "vite-plugin-compression": "^0.5.1",
+    "vite-plugin-singlefile": "^0.12.2"
   },
   "dependencies": {
+    "@emotion/css": "^11.10.0",
     "bignumber.js": "^9.1.0"
   }
 }

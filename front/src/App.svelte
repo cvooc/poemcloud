@@ -1,7 +1,7 @@
 <script>
-    import PoemMain from "./components/PoemMain.svelte";
+  import PoemMain from './components/PoemMain.svelte'
 </script>
 
 <main>
-    <PoemMain />
+  <PoemMain />
 </main>
