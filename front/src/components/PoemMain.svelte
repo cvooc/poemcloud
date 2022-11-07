@@ -61,7 +61,7 @@
     return poem
   }
   function copyPoemId() {
-    navigator.clipboard.writeText(id).then(() => alert('复制成功'))
+    navigator.clipboard.writeText(countt.toFixed()).then(() => alert('复制成功'))
   }
 </script>
 
