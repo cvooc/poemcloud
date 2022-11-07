@@ -8,12 +8,19 @@
     "npm": ">=8.0.0"
   },
   "scripts": {
+    "format": "npx prettier --write .",
+    "lint": "eslint -v && eslint --ext .js,.cjs,.svelte .",
+    "lint:fix": "eslint --ext .js,.cjs,.svelte . --fix",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^1.0.2",
+    "eslint": "^8.27.0",
+    "eslint-plugin-svelte3": "^4.0.0",
+    "prettier": "^2.7.1",
+    "prettier-plugin-svelte": "^2.8.0",
     "sass": "^1.55.0",
     "svelte": "^3.49.0",
     "svelte-preprocess": "^4.10.7",

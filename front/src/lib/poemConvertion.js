@@ -21,11 +21,12 @@ BigNumber.config({ DECIMAL_PLACES: 9999 })
 /**
  * 求组乘积
  */
+// eslint-disable-next-line no-extend-native
 Array.prototype.product = function () {
-  const arr = this
+  const that = this
   let bigT = new BigNumber(1)
-  for (let i = 0; i < arr.length; i++) {
-    const v = arr[i]
+  for (let i = 0; i < that.length; i++) {
+    const v = that[i]
     bigT = bigT.multipliedBy(v)
   }
   return bigT.toFixed()
@@ -45,11 +46,11 @@ class poemConvertion {
   constructor() {
     const charscn = {}
     let charspy = []
-    for (let k in charsByPinyin) {
-      charsByPinyin[k].forEach(t => {
-        charscn[t.word] = t
-        charspy.push(t.pinyinLetter)
-      })
+    for (const k in charsByPinyin) {
+      for (const o of charsByPinyin[k]) {
+        charscn[o.word] = o
+        charspy.push(o.pinyinLetter)
+      }
     }
     charspy = [...new Set(charspy)].sort()
 
@@ -65,7 +66,7 @@ class poemConvertion {
     this.RADIX = charspy.length
     this.map = new Map()
     for (let i = 0; i < this.RADIX; i++) {
-      let c = charspy[i]
+      const c = charspy[i]
       this.map.set(c, i)
     }
   }
@@ -85,13 +86,13 @@ class poemConvertion {
     const realCnNum = allCnChar.map(o => o.length)
     const pyCharNum = this.revertToNum(poemPyCharArr) // 拼音排序编号
     const indexArr = poemCnArr.map((ho, i) => allCnChar[i].map(o => o.word).indexOf(ho.word))
-    const cnCharNum = this.indexArrToBignumber(indexArr, realCnNum) // 原文同音排序编号
+    const cnCharNum = poemConvertion.indexArrToBignumber(indexArr, realCnNum) // 原文同音排序编号
     return `${pyCharNum}-${cnCharNum}`
   }
   /**
    * 将索引数组转换为对应的编号
    */
-  indexArrToBignumber(arr, maxArr) {
+  static indexArrToBignumber(arr, maxArr) {
     // 生成数组完成
     let sort = new BigNumber(0)
     // 根据数组反推序号
@@ -105,7 +106,7 @@ class poemConvertion {
   /**
    * 将对应的编号转换为索引数组
    */
-  bignumberToIndexArr(num, maxArr) {
+  static bignumberToIndexArr(num, maxArr) {
     const r = []
     // 根据序号生成数组
     let t = new BigNumber(`${num}`)
@@ -132,9 +133,9 @@ class poemConvertion {
     const pyArr = this.transferToPinyin(pynum)
     const allCnChar = this.revertPinYinToAllCnChar(pyArr)
     const realCnNum = allCnChar.map(o => o.length) // 该发音所有可能汉字组
-    const indexArr = this.bignumberToIndexArr(poemNum, realCnNum) // 同音文最大编号
+    const indexArr = poemConvertion.bignumberToIndexArr(poemNum, realCnNum) // 同音文最大编号
     const maxIndexArr = realCnNum.map(len => `${len - 1}`)
-    const maxPoemNum = this.indexArrToBignumber(maxIndexArr, realCnNum) // 原文同音排序编号
+    const maxPoemNum = poemConvertion.indexArrToBignumber(maxIndexArr, realCnNum) // 原文同音排序编号
     const poemWordArr = allCnChar.map((_, k) => _[indexArr[k]])
     return { allCnChar, maxIndexArr, indexArr, maxPoemNum, poemNum, poem: poemWordArr }
   }
@@ -142,12 +143,12 @@ class poemConvertion {
    * 将编号转换成具体发音
    */
   transferToPinyin(num) {
-    let a = new BigNumber(num) //把字符串变成数字
+    let a = new BigNumber(num) // 把字符串变成数字
     const arr = []
     const RADIX = this.RADIX
     while (a.gt(0)) {
-      let tmp = a.modulo(RADIX)
-      let c = this.chars[tmp]
+      const tmp = a.modulo(RADIX)
+      const c = this.chars[tmp]
       arr.unshift(c)
       a = a.div(RADIX).integerValue(BigNumber.ROUND_DOWN)
       // a = Math.`trunc`(a.div(RADIX))

@@ -1,0 +1,7 @@
+package-lock.json
+*.md
+*.d.ts
+.github
+public
+dist
+src/assets

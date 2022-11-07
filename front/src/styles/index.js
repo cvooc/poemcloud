@@ -1,6 +1,7 @@
 import { injectGlobal, css } from '@emotion/css'
 
 const _injectGlobalStyles = () => {
+  // eslint-disable-next-line no-unused-expressions
   injectGlobal`
     :root {
       font-family: STKaiti, Inter, Avenir, Helvetica, Arial, sans-serif;
