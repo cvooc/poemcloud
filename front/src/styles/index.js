@@ -17,6 +17,7 @@ const _injectGlobalStyles = () => {
       font-family: STKaiti, Inter, Avenir, Helvetica, Arial, sans-serif;
       box-sizing: border-box;
       display: inline-block;
+      margin-bottom: 4px;
       font-size: 14px;
       font-weight: 400;
       height: 32px;

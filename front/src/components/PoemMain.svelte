@@ -15,16 +15,36 @@
   const sourceshistr = getPoem(id)
   // console.log(`编号反查：${sourceshistr.poem.map(o => o.word)}`)
   let alist = sourceshistr
-  let countt = 0
+  let countt = new BigNumber(id)
   let intervalTask = null
+  function lastPoem() {
+    countt = countt.minus(1)
+    alist = getPoem(countt.toFixed())
+    console.log(alist);
+  }
   function nextPoem() {
-    alist = getPoem(countt)
-    countt++
+    countt = countt.plus(1)
+    alist = getPoem(countt.toFixed())
+  }
+  function randomString(e) {
+    e = e || 32
+    var t = '0123456789',
+      a = t.length,
+      n = ''
+    for (let i = 0; i < e; i++) {
+      n += t.charAt(Math.floor(Math.random() * a))
+    }
+    return n
+  }
+  function random() {
+    countt = new BigNumber(randomString(Math.floor(Math.random() * 1000 + 1)))
+    alist = getPoem(countt.toFixed())
   }
   function start() {
     if (!intervalTask) {
       intervalTask = setInterval(() => {
-        nextPoem()
+        alist = getPoem(countt.toFixed())
+        countt = countt.plus(randomString(30))
       }, 100)
     }
   }
@@ -46,8 +66,11 @@
 </script>
 
 <div class="aaaaaaa">
+  <button on:click="{random}">随机一首</button>
   <button on:click="{start}">开始</button>
   <button type="normal" on:click="{end}">暂停</button>
+  <button on:click="{lastPoem}">上一首</button>
+  <button on:click="{nextPoem}">下一首</button>
   <button type="normal" on:click="{copyPoemId}">复制编号</button>
 </div>
 
