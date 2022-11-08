@@ -132,11 +132,15 @@ class poemConvertion {
     }
     const pyArr = this.transferToPinyin(pynum)
     const allCnChar = this.revertPinYinToAllCnChar(pyArr)
+    console.log(allCnChar)
     const realCnNum = allCnChar.map(o => o.length) // 该发音所有可能汉字组
     const indexArr = poemConvertion.bignumberToIndexArr(poemNum, realCnNum) // 同音文最大编号
     const maxIndexArr = realCnNum.map(len => `${len - 1}`)
     const maxPoemNum = poemConvertion.indexArrToBignumber(maxIndexArr, realCnNum) // 原文同音排序编号
-    const poemWordArr = allCnChar.map((_, k) => _[indexArr[k]])
+    const poemWordArr = allCnChar.map((_, k) => ({
+      ..._[indexArr[k]],
+      homophone: _
+    }))
     return { allCnChar, maxIndexArr, indexArr, maxPoemNum, poemNum, poem: poemWordArr }
   }
   /**

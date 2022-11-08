@@ -1,5 +1,5 @@
 import { injectGlobal, css } from '@emotion/css'
-
+const themeColor = '#c45a65'
 const _injectGlobalStyles = () => {
   // eslint-disable-next-line no-unused-expressions
   injectGlobal`
@@ -39,9 +39,15 @@ const _injectGlobalStyles = () => {
         opacity: 0.7;
       }
       &[type='normal'] {
-        border: 1px solid #c45a65;
+        border: 1px solid ${themeColor};
         background-color: #fff;
-        color: #c45a65;
+        color: ${themeColor};
+      }
+      &:disabled {
+        border: 1px solid #dcdfe6;
+        cursor: not-allowed;
+        background-color: #f5f7fa;
+        color: #c0c4cc;
       }
     }
     #app {
@@ -49,9 +55,12 @@ const _injectGlobalStyles = () => {
       justify-content: center;
       align-items: center;
     }
+    .poem-id {
+      word-break: break-all;
+    }
     .poem-content {
-      border: 4px solid #c45a65;
-      outline: #c45a65 dashed 1px;
+      border: 4px solid ${themeColor};
+      outline: ${themeColor} dashed 1px;
       outline-offset: -8px;
       padding: 10px;
       margin: 10px 0;
@@ -60,13 +69,24 @@ const _injectGlobalStyles = () => {
     }
     ruby {
       box-sizing: border-box;
-
-      width: 45px;
+      ${'' /* width: 45px; */}
       font-size: 30px;
       line-height: 50px;
       font-weight: bolder;
       text-align: center;
       color: #333333;
+      border: 1px solid transparent;
+      &[data-select-homophone='true'] {
+        border: 1px dashed ${themeColor};
+      }
+      select {
+        all: inherit;
+        border: none;
+        outline: none;
+        appearance: none;
+        line-height: initial;
+        box-sizing: inherit;
+      }
     }
   `
 }
@@ -105,9 +125,9 @@ const styles = {
       opacity: 0.7;
     }
     &[type='normal'] {
-      border: 1px solid #c45a65;
+      border: 1px solid ${themeColor};
       background-color: #fff;
-      color: #c45a65;
+      color: ${themeColor};
     }
   `,
   '#app': css`
@@ -116,8 +136,8 @@ const styles = {
     align-items: center;
   `,
   'poem-content': css`
-    border: 4px solid #c45a65;
-    outline: #c45a65 dashed 1px;
+    border: 4px solid ${themeColor};
+    outline: ${themeColor} dashed 1px;
     outline-offset: -8px;
     padding: 10px;
     margin: 10px 0;
