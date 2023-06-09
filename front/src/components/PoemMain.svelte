@@ -70,7 +70,7 @@
     window.history.pushState({ title: 'title' }, 'title', window.location.href.split('?')[0] + '?id=' + tempPoemId)
   }
   function copyPoemId() {
-    navigator.clipboard.writeText(poemId).then(() => alert('复制成功'))
+    navigator.clipboard.writeText(poemId).then(() => Toast.showToast('复制成功'))
   }
   let isSelectHomophone = false
   function selectHomophone() {
