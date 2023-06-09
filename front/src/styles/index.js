@@ -56,16 +56,25 @@ const _injectGlobalStyles = () => {
       align-items: center;
     }
     .poem-id {
-      word-break: break-all;
+      border: 4px solid ${themeColor};
+      outline: ${themeColor} dashed 1px;
+      outline-offset: -8px;
+      padding: 10px;
+      margin: 10px auto;
+      width: 80vw;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
     .poem-content {
       border: 4px solid ${themeColor};
       outline: ${themeColor} dashed 1px;
       outline-offset: -8px;
       padding: 10px;
-      margin: 10px 0;
+      margin: 10px auto;
+      width: 80vw;
       // width: 270px;
-      display: inline-block;
+      // display: inline-block;
     }
     ruby {
       box-sizing: border-box;
