@@ -25,6 +25,8 @@ Array.prototype.product = function () {
  * 相关配置
  */
 const { SPLIT_CHAR, WORD_DATA_NAME } = require('../config')
+// 手动加入常用标点符号
+const otherChars = ['，', '。', '；', '！', '？', '《', '》', '：', '、', '“', '”'].map(c => ({ word: c, pinyin: c, pinyinLetter: c }))
 /**
  * 诗转换类
  */
@@ -33,22 +35,19 @@ class poemConvertion {
     const charsByPinyin = require(`../data/${WORD_DATA_NAME}`)
     const charscn = {}
     let charspy = []
-    for (let k in charsByPinyin) {
-      charsByPinyin[k].forEach(t => {
-        charscn[t.word] = t
-        charspy.push(t.pinyinLetter)
-      })
+    for (const k in charsByPinyin) {
+      for (const o of charsByPinyin[k]) {
+        charscn[o.word] = o
+        charspy.push(o.pinyinLetter)
+      }
     }
     charspy = [...new Set(charspy)].sort()
-    // 手动加入常用标点符号
-    const otherChars = ['，', '。', '；']
-    charspy.push(...otherChars)
-    otherChars
-      .map(c => ({ word: c, pinyin: c, pinyinLetter: c }))
-      .forEach(co => {
-        charscn[co.word] = co
-        charsByPinyin[co.word] = [co]
-      })
+
+    charspy.push(...otherChars.map(o => o.word))
+    otherChars.forEach(co => {
+      charscn[co.word] = co
+      charsByPinyin[co.word] = [co]
+    })
     charspy = charspy.map(p => `${SPLIT_CHAR}${p}`)
     this.chars = charspy
     this.charsByPinyin = charsByPinyin
@@ -56,12 +55,20 @@ class poemConvertion {
     this.RADIX = charspy.length
     this.map = new Map()
     for (let i = 0; i < this.RADIX; i++) {
-      let c = charspy[i]
+      const c = charspy[i]
       this.map.set(c, i)
     }
   }
   revert(str) {
-    const poemCnArr = [...str].map(s => this.charscn[s])
+    const poemCnArr = [...str].map(s => {
+      if (this.charscn[s]) {
+        return this.charscn[s]
+      } else {
+        // throw new Error(`未知的字符: ${s}`)
+        console.error(`未知的字符: ${s}`)
+        return this.charscn['？']
+      }
+    })
     const poemPyArr = poemCnArr.map(o => o.pinyinLetter)
     const poemPyCharArr = poemPyArr.map(s => `${SPLIT_CHAR}${s}`)
     const allCnChar = this.revertPinYinToAllCnChar(poemPyArr) // 该发音所有可能汉字组
@@ -82,7 +89,7 @@ class poemConvertion {
     // 根据数组反推序号
     arr.forEach((_, k) => {
       const v = new BigNumber(_)
-      const radix = maxArr.filter((_, i) => i > k).product()
+      const radix = maxArr.slice(k + 1).product()
       sort = sort.plus(v.multipliedBy(radix))
     })
     return sort.toFixed()
@@ -116,13 +123,40 @@ class poemConvertion {
       pynum = tmp[0] || 0
       poemNum = tmp[1] || 0
     }
+    let startDate = new Date().getTime()
+    let endDate = new Date().getTime()
     const pyArr = this.transferToPinyin(pynum)
+
+    endDate = new Date().getTime()
+    console.log(`transferToPinyin 耗时: ${endDate - startDate} `)
+    startDate = new Date().getTime()
+
     const allCnChar = this.revertPinYinToAllCnChar(pyArr)
+
+    endDate = new Date().getTime()
+    console.log(`revertPinYinToAllCnChar 耗时: ${endDate - startDate} `)
+    startDate = new Date().getTime()
+
     const realCnNum = allCnChar.map(o => o.length) // 该发音所有可能汉字组
+
+    endDate = new Date().getTime()
+    console.log(`allCnChar.map 耗时: ${endDate - startDate} `)
+    startDate = new Date().getTime()
+
     const indexArr = this.bignumberToIndexArr(poemNum, realCnNum) // 同音文最大编号
+    console.log(`bignumberToIndexArr poemNum: ${poemNum} realCnNum: ${realCnNum} indexArr: ${indexArr}`)
+    endDate = new Date().getTime()
+    console.log(`bignumberToIndexArr 耗时: ${endDate - startDate} `)
+    startDate = new Date().getTime()
+
     const maxIndexArr = realCnNum.map(len => `${len - 1}`)
     const maxPoemNum = this.indexArrToBignumber(maxIndexArr, realCnNum) // 原文同音排序编号
+    console.log(`indexArrToBignumber maxIndexArr: ${maxIndexArr} realCnNum: ${realCnNum} maxPoemNum: ${maxPoemNum}`)
+    endDate = new Date().getTime()
+    console.log(`indexArrToBignumber 耗时: ${endDate - startDate} `)
     const poemWordArr = allCnChar.map((_, k) => _[indexArr[k]])
+    startDate = new Date().getTime()
+
     return { allCnChar, maxIndexArr, indexArr, maxPoemNum, poemNum, poem: poemWordArr }
   }
   /**
