@@ -1,0 +1,1 @@
+/root/.openclaw/workspace/poemcloud/pure-wasm/target/debug/examples/test_lisao: /root/.openclaw/workspace/poemcloud/pure-wasm/examples/test_lisao.rs /root/.openclaw/workspace/poemcloud/pure-wasm/src/lib.rs /root/.openclaw/workspace/poemcloud/pure-wasm/src/poem_database.rs

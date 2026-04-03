@@ -1,0 +1,1 @@
+/root/.openclaw/workspace/poemcloud/pure-wasm/target/debug/examples/find_pinyin: /root/.openclaw/workspace/poemcloud/pure-wasm/examples/find_pinyin.rs /root/.openclaw/workspace/poemcloud/pure-wasm/src/lib.rs /root/.openclaw/workspace/poemcloud/pure-wasm/src/poem_database.rs
