@@ -1,0 +1,14 @@
+/root/.openclaw/workspace/poemcloud/pure-wasm/target/wasm32-unknown-unknown/release/deps/serde-503401f162e9ac59.d: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /root/.openclaw/workspace/poemcloud/pure-wasm/target/wasm32-unknown-unknown/release/build/serde-2216ca5856e56167/out/private.rs
+
+/root/.openclaw/workspace/poemcloud/pure-wasm/target/wasm32-unknown-unknown/release/deps/libserde-503401f162e9ac59.rlib: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /root/.openclaw/workspace/poemcloud/pure-wasm/target/wasm32-unknown-unknown/release/build/serde-2216ca5856e56167/out/private.rs
+
+/root/.openclaw/workspace/poemcloud/pure-wasm/target/wasm32-unknown-unknown/release/deps/libserde-503401f162e9ac59.rmeta: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs /root/.openclaw/workspace/poemcloud/pure-wasm/target/wasm32-unknown-unknown/release/build/serde-2216ca5856e56167/out/private.rs
+
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/lib.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/integer128.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/mod.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/de.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.228/src/private/ser.rs:
+/root/.openclaw/workspace/poemcloud/pure-wasm/target/wasm32-unknown-unknown/release/build/serde-2216ca5856e56167/out/private.rs:
+
+# env-dep:OUT_DIR=/root/.openclaw/workspace/poemcloud/pure-wasm/target/wasm32-unknown-unknown/release/build/serde-2216ca5856e56167/out

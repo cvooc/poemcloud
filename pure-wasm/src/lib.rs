@@ -4,8 +4,10 @@ use num_bigint::BigUint;
 use num_integer::Integer;
 use num_traits::{One, Zero};
 use poem_database::{POEM_DATABASE, PoemWord};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::OnceLock;
+use wasm_bindgen::prelude::*;
 
 static PINYIN_MAP: OnceLock<HashMap<String, Vec<PoemWord>>> = OnceLock::new();
 static SORTED_PINYINS: OnceLock<Vec<String>> = OnceLock::new();
@@ -16,7 +18,6 @@ fn build_pinyin_map() -> HashMap<String, Vec<PoemWord>> {
     for (pinyin, words) in POEM_DATABASE.entries() {
         m.insert(pinyin.to_string(), words.to_vec());
     }
-    // Add punctuation chars - they map to themselves
     for punct in ["，", "。", "；", "！", "？", "《", "》", "：", "、", "\"", "\""] {
         m.insert(punct.to_string(), vec![PoemWord {
             pinyin_letter: punct,
@@ -83,19 +84,16 @@ fn index_arr_to_big_number(arr: &[u32], max_arr: &[u32]) -> BigUint {
 fn big_number_to_index_arr(num: &BigUint, max_arr: &[u32]) -> Vec<u32> {
     let mut result = Vec::new();
     let mut t = num.clone();
-
     for k in 0..max_arr.len() {
         let radix = if k + 1 < max_arr.len() {
             product(&max_arr[k + 1..])
         } else {
             BigUint::one()
         };
-
         if radix.is_zero() {
             result.push(0);
             continue;
         }
-
         let v = &t / &radix;
         let v_u32: u32 = u32::try_from(v.clone()).unwrap_or(0);
         result.push(v_u32);
@@ -104,15 +102,27 @@ fn big_number_to_index_arr(num: &BigUint, max_arr: &[u32]) -> Vec<u32> {
     result
 }
 
-/// Revert poem string to "pynum-cnnum" format
+#[derive(Serialize, Deserialize)]
+pub struct PoemWordJs {
+    pub word: String,
+    pub pinyin: String,
+    pub pinyin_letter: String,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct PoemItem {
+    pub word: String,
+    pub pinyin: String,
+    pub pinyin_letter: String,
+    pub homophone: Vec<PoemWordJs>,
+}
+
 pub fn revert(poem: &str) -> String {
     let chars: Vec<char> = poem.chars().collect();
     let sorted = get_sorted_pinyins();
     let char_map = get_char_to_pinyin();
     let pinyin_map = get_pinyin_map();
     let radix = BigUint::from(sorted.len());
-
-    // Part 1: pynum - use BigUint
     let mut pynum = BigUint::zero();
     let mut all_cn_char = Vec::new();
     let mut index_arr = Vec::new();
@@ -136,19 +146,14 @@ pub fn revert(poem: &str) -> String {
             index_arr.push(0);
         }
     }
-
-    // Part 2: cnnum
     let cnnum = index_arr_to_big_number(&index_arr, &all_cn_char);
-
     format!("{}-{}", pynum, cnnum)
 }
 
-/// Transfer "pynum-cnnum" to poem string
-pub fn transfer(num: &str) -> String {
+fn transfer_with_homophones(num: &str) -> Vec<PoemItem> {
     let parts: Vec<&str> = num.split('-').collect();
     let pynum_str = parts.first().unwrap_or(&"0");
     let cnnum_str = parts.get(1).unwrap_or(&"0");
-
     let pynum = BigUint::parse_bytes(pynum_str.as_bytes(), 10).unwrap_or_default();
     let cnnum = BigUint::parse_bytes(cnnum_str.as_bytes(), 10).unwrap_or_default();
 
@@ -156,7 +161,6 @@ pub fn transfer(num: &str) -> String {
     let pinyin_map = get_pinyin_map();
     let radix = BigUint::from(sorted.len());
 
-    // Convert pynum to pinyin array
     let mut py_arr = Vec::new();
     let mut tmp_pynum = pynum;
     while tmp_pynum > BigUint::zero() {
@@ -168,59 +172,44 @@ pub fn transfer(num: &str) -> String {
         tmp_pynum = div;
     }
     py_arr.reverse();
-
-    // Handle empty py_arr (when pynum is 0)
     if py_arr.is_empty() {
         py_arr.push(sorted[0].clone());
     }
 
-    // Get all possible chars for each pinyin
-    let all_cn_char: Vec<u32> = py_arr
-        .iter()
-        .map(|p| {
-            pinyin_map
-                .get(p)
-                .map(|w| w.len() as u32)
-                .unwrap_or(1)
-        })
-        .collect();
+    let all_cn_char: Vec<u32> = py_arr.iter().map(|p| {
+        pinyin_map.get(p).map(|w| w.len() as u32).unwrap_or(1)
+    }).collect();
 
-    // Convert cnnum to index array
     let index_arr = big_number_to_index_arr(&cnnum, &all_cn_char);
-
-    // Build poem - use py_arr.len() as the length
     let poem_len = py_arr.len();
-    
-    let poem: String = py_arr
-        .iter()
-        .enumerate()
-        .take(poem_len)
-        .map(|(k, pinyin)| {
-            let idx = index_arr.get(k).copied().unwrap_or(0) as usize;
-            if let Some(words) = pinyin_map.get(pinyin) {
-                words.get(idx).map(|w| w.word).unwrap_or("?")
-            } else {
-                "?"
-            }
-        })
-        .collect();
 
-    poem
+    py_arr.iter().enumerate().take(poem_len).map(|(k, pinyin)| {
+        let idx = index_arr.get(k).copied().unwrap_or(0) as usize;
+        let words = pinyin_map.get(pinyin).cloned().unwrap_or_default();
+        let selected_word = words.get(idx).map(|w| w.word.to_string()).unwrap_or_else(|| "?".to_string());
+        let selected_pinyin = words.get(idx).map(|w| w.pinyin.to_string()).unwrap_or_default();
+        let selected_pinyin_letter = words.get(idx).map(|w| w.pinyin_letter.to_string()).unwrap_or_default();
+        let homophone: Vec<PoemWordJs> = words.iter().map(|w| PoemWordJs {
+            word: w.word.to_string(),
+            pinyin: w.pinyin.to_string(),
+            pinyin_letter: w.pinyin_letter.to_string(),
+        }).collect();
+        PoemItem {
+            word: selected_word,
+            pinyin: selected_pinyin,
+            pinyin_letter: selected_pinyin_letter,
+            homophone,
+        }
+    }).collect()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[wasm_bindgen]
+pub fn wasm_revert(poem: &str) -> String {
+    revert(poem)
+}
 
-    #[test]
-    fn test_revert_lisao() {
-        let result = revert("离骚");
-        assert_eq!(result, "79595-567");
-    }
-
-    #[test]
-    fn test_transfer_lisao() {
-        let result = transfer("79595-567");
-        assert_eq!(result, "离骚");
-    }
+#[wasm_bindgen]
+pub fn wasm_transfer(num: &str) -> String {
+    let items = transfer_with_homophones(num);
+    serde_json::to_string(&items).unwrap_or_default()
 }

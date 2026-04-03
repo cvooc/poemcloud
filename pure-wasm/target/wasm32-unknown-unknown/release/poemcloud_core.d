@@ -1,0 +1,1 @@
+/root/.openclaw/workspace/poemcloud/pure-wasm/target/wasm32-unknown-unknown/release/poemcloud_core.wasm: /root/.openclaw/workspace/poemcloud/pure-wasm/src/lib.rs /root/.openclaw/workspace/poemcloud/pure-wasm/src/poem_database.rs

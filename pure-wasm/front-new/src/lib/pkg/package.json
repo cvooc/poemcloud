@@ -1,0 +1,15 @@
+{
+  "name": "poemcloud-core",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "poemcloud_core_bg.wasm",
+    "poemcloud_core.js",
+    "poemcloud_core.d.ts"
+  ],
+  "main": "poemcloud_core.js",
+  "types": "poemcloud_core.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
